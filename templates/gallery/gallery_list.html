@@ -1,0 +1,172 @@
+{% extends 'gallery/base.html' %}
+
+{% block title %}Gallery - Simple Image Gallery{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <!-- Gallery Header -->
+        <div class="row align-items-center mb-4">
+            <div class="col-md-8">
+                <h2>
+                    <i class="bi bi-images text-primary me-2"></i>
+                    Image Gallery
+                    {% if total_images %}
+                        <span class="badge bg-primary ms-2">{{ total_images }} image{{ total_images|pluralize }}</span>
+                    {% endif %}
+                </h2>
+                <p class="text-muted mb-0">
+                    {% if total_images %}
+                        Browse through our collection of {{ total_images }} image{{ total_images|pluralize }}. Click any image to view it in full size.
+                    {% else %}
+                        No images have been uploaded yet.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="/admin/" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Add Images
+                </a>
+                <a href="{% url 'gallery:home' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-house me-1"></i>Home
+                </a>
+            </div>
+        </div>
+
+        {% if images %}
+            <!-- Gallery Grid -->
+            <div class="row">
+                {% for image in images %}
+                    <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                        <div class="card gallery-card">
+                            <img 
+                                src="{{ image.image.url }}" 
+                                alt="{{ image.title }}"
+                                class="gallery-image"
+                                onclick="openLightbox('{{ image.image.url }}', '{{ image.title }}')"
+                                loading="lazy"
+                            >
+                            <div class="card-body">
+                                <h6 class="card-title mb-1">{{ image.title }}</h6>
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar-event me-1"></i>
+                                    {{ image.uploaded_at|date:"M d, Y" }}
+                                </small>
+                                <!-- Delete button (public) -->
+                                <form method="post" action="{% url 'gallery:image_delete' image.pk %}" class="d-inline mt-2" onsubmit="return confirm('Delete this image?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+                <nav aria-label="Gallery pagination">
+                    <ul class="pagination justify-content-center mt-4">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">
+                                    <i class="bi bi-chevron-double-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
+                                    <i class="bi bi-chevron-double-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                
+                <!-- Pagination Info -->
+                <div class="text-center text-muted mt-3">
+                    <small>
+                        Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ page_obj.paginator.count }} images
+                        (Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }})
+                    </small>
+                </div>
+            {% endif %}
+
+        {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
+                </div>
+                <h3 class="text-muted mb-3">No Images in Gallery</h3>
+                <p class="text-muted mb-4">
+                    The gallery is empty. Start by uploading some images through the admin interface.
+                </p>
+                <div>
+                    <a href="/admin/" class="btn btn-primary btn-lg me-3">
+                        <i class="bi bi-plus-circle me-2"></i>Upload Images
+                    </a>
+                    <a href="{% url 'gallery:home' %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-house me-2"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Image Upload Instructions -->
+{% if total_images < 5 %}
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
+                            How to Add Images
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ol class="mb-0">
+                            <li><strong>Access Admin:</strong> <a href="/admin/">Click here</a> to open the Django admin interface</li>
+                            <li><strong>Login:</strong> Use your superuser credentials to log in</li>
+                            <li><strong>Add Images:</strong> Navigate to "Gallery Images" and click "Add Gallery Image"</li>
+                            <li><strong>Upload:</strong> Enter a title and select an image file to upload</li>
+                            <li><strong>Save:</strong> Click "Save" to add the image to your gallery</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

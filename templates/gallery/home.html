@@ -1,0 +1,212 @@
+{% extends 'gallery/base.html' %}
+
+{% block title %}Home - Simple Image Gallery{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">
+            <i class="bi bi-camera-reels me-3"></i>
+            Welcome to Simple Image Gallery
+        </h1>
+        <p class="lead mb-4">
+            A Django-powered image gallery demonstrating file uploads, media handling, and responsive design.
+        </p>
+        
+        <!-- Stats Cards -->
+        <div class="row justify-content-center">
+            <div class="col-md-4 mb-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-images"></i> {{ total_images }}
+                        </h3>
+                        <p class="card-text">Total Images</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-upload"></i> Easy Upload
+                        </h3>
+                        <p class="card-text">Admin Interface</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-phone"></i> Responsive
+                        </h3>
+                        <p class="card-text">Mobile Friendly</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <a href="{% url 'gallery:gallery_list' %}" class="btn btn-light btn-lg me-3">
+                <i class="bi bi-images me-2"></i>View Gallery
+            </a>
+            <a href="/admin/" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-plus-circle me-2"></i>Upload Images
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Images Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-4">
+            <i class="bi bi-star-fill text-warning me-2"></i>
+            Recent Uploads
+        </h2>
+        
+        {% if recent_images %}
+            <div class="row">
+                {% for image in recent_images %}
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card gallery-card">
+                            <img 
+                                src="{{ image.image.url }}" 
+                                alt="{{ image.title }}"
+                                class="gallery-image"
+                                onclick="openLightbox('{{ image.image.url }}', '{{ image.title }}')"
+                            >
+                            <div class="card-body">
+                                <h5 class="card-title">{{ image.title }}</h5>
+                                <p class="card-text text-muted">
+                                    <i class="bi bi-calendar-event me-1"></i>
+                                    {{ image.uploaded_at|date:"M d, Y" }}
+                                </p>
+                                <!-- Delete button (public) -->
+                                <form method="post" action="{% url 'gallery:image_delete' image.pk %}" class="d-inline mt-2" onsubmit="return confirm('Delete this image?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            {% if total_images > 6 %}
+                <div class="text-center mt-4">
+                    <a href="{% url 'gallery:gallery_list' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-arrow-right me-2"></i>
+                        View All {{ total_images }} Images
+                    </a>
+                </div>
+            {% endif %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-image text-muted" style="font-size: 4rem;"></i>
+                </div>
+                <h3 class="text-muted mb-3">No Images Yet</h3>
+                <p class="text-muted mb-4">
+                    Start building your gallery by uploading some images through the admin interface.
+                </p>
+                <a href="/admin/" class="btn btn-primary btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i>Upload Your First Image
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-4">Features</h2>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0">
+                    <div class="card-body text-center">
+                        <div class="text-primary mb-3">
+                            <i class="bi bi-upload" style="font-size: 3rem;"></i>
+                        </div>
+                        <h5 class="card-title">Easy Image Upload</h5>
+                        <p class="card-text">
+                            Upload images through Django's admin interface with automatic file management.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0">
+                    <div class="card-body text-center">
+                        <div class="text-success mb-3">
+                            <i class="bi bi-aspect-ratio" style="font-size: 3rem;"></i>
+                        </div>
+                        <h5 class="card-title">Responsive Gallery</h5>
+                        <p class="card-text">
+                            Gallery adapts to any screen size with Bootstrap's responsive grid system.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0">
+                    <div class="card-body text-center">
+                        <div class="text-warning mb-3">
+                            <i class="bi bi-search" style="font-size: 3rem;"></i>
+                        </div>
+                        <h5 class="card-title">Lightbox View</h5>
+                        <p class="card-text">
+                            Click any image to view it in full-size lightbox with smooth animations.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Getting Started Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="card-title mb-0">
+                            <i class="bi bi-rocket-takeoff me-2"></i>
+                            Getting Started
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <ol class="mb-0">
+                            <li class="mb-2">
+                                <strong>Access Admin Panel:</strong> 
+                                <a href="/admin/">Click here</a> to access the Django admin interface.
+                                <small class="text-muted">(Create a superuser if you haven't already)</small>
+                            </li>
+                            <li class="mb-2">
+                                <strong>Upload Images:</strong> 
+                                In the admin panel, go to "Gallery Images" and add new images with titles.
+                            </li>
+                            <li class="mb-2">
+                                <strong>View Gallery:</strong> 
+                                <a href="{% url 'gallery:gallery_list' %}">Visit the gallery</a> to see all uploaded images.
+                            </li>
+                            <li>
+                                <strong>Explore Features:</strong> 
+                                Click on images for lightbox view, test responsive design on mobile.
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
